@@ -1,4 +1,9 @@
 const TOKEN_KEY = "gl_token";
+const API_ROOT = String(import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+
+function apiUrl(path) {
+  return API_ROOT ? `${API_ROOT}/api${path}` : `/api${path}`;
+}
 
 export class ApiError extends Error {
   constructor(message, payload, status) {
@@ -40,13 +45,13 @@ export async function api(path, { method = "GET", body, params } = {}) {
     : "";
   let response;
   try {
-    response = await fetch(`/api${path}${query}`, {
+    response = await fetch(`${apiUrl(path)}${query}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError("Cannot reach the server. Start the Django app and try again.");
+    throw new ApiError("Cannot reach the server. Check that the API is running and try again.");
   }
   const text = await response.text();
   let data = null;
@@ -77,9 +82,9 @@ export async function uploadFile(path, file) {
   if (token) headers.Authorization = `Token ${token}`;
   let response;
   try {
-    response = await fetch(`/api${path}`, { method: "POST", headers, body });
+    response = await fetch(apiUrl(path), { method: "POST", headers, body });
   } catch {
-    throw new ApiError("Cannot reach the server. Start the Django app and try again.");
+    throw new ApiError("Cannot reach the server. Check that the API is running and try again.");
   }
   const text = await response.text();
   let data = null;
