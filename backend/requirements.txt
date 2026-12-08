@@ -4,3 +4,4 @@ django-cors-headers>=4.6,<5
 psycopg[binary]>=3.2,<4
 tzdata>=2024.1
 pillow>=11,<12
+gunicorn>=23,<24
