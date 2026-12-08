@@ -1,0 +1,26 @@
+export const invoiceKinds = {
+  purchase: {
+    key: "purchase",
+    title: "Purchase invoices",
+    singular: "Purchase",
+    partyLabel: "Supplier",
+    partyRole: "supplier",
+    rateKey: "purchase_rate",
+    base: "/purchases",
+    api: "/purchases/",
+    confirmLabel: "Confirm purchase",
+    empty: "No purchases yet",
+  },
+  sale: {
+    key: "sale",
+    title: "Sales invoices",
+    singular: "Sale",
+    partyLabel: "Customer",
+    partyRole: "customer",
+    rateKey: "sale_rate",
+    base: "/sales",
+    api: "/sales/",
+    confirmLabel: "Confirm sale",
+    empty: "No sales yet",
+  },
+};
