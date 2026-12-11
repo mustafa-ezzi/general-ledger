@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, errorText, uploadFile } from "../api";
 import { Banner, EmptyState, Modal, PageHeader, Pager, TableSkeleton } from "../components/Ui";
-import { money, qty, stockTone } from "../format";
+import { money, qty, stockLabel, stockTone } from "../format";
 
 const emptyForm = {
   name: "",
@@ -9,6 +9,8 @@ const emptyForm = {
   size: "",
   image_url: "",
   unit: "pcs",
+  purchase_unit: "",
+  units_per_purchase: "1",
   sale_rate: "",
   purchase_rate: "",
   opening_quantity: "0",
@@ -81,12 +83,20 @@ export default function Products() {
   async function onSubmit(event) {
     event.preventDefault();
     if (!form.name.trim() || !form.unit.trim()) {
-      setFormError("Name and unit are required.");
+      setFormError("Name and sale unit are required.");
       return;
     }
     if (form.sale_rate === "" || form.purchase_rate === "") {
       setFormError("Enter a purchase price and a sales price.");
       return;
+    }
+    const purchaseUnit = (form.purchase_unit || "").trim();
+    const factor = Number(form.units_per_purchase || "1");
+    if (purchaseUnit && purchaseUnit.toLowerCase() !== form.unit.trim().toLowerCase()) {
+      if (!(factor > 0)) {
+        setFormError("Enter how many sale units equal one purchase unit.");
+        return;
+      }
     }
     setBusy(true);
     setFormError("");
@@ -96,6 +106,10 @@ export default function Products() {
       size: form.size,
       image_url: form.image_url,
       unit: form.unit,
+      purchase_unit: purchaseUnit,
+      units_per_purchase: purchaseUnit && purchaseUnit.toLowerCase() !== form.unit.trim().toLowerCase()
+        ? String(form.units_per_purchase || "1")
+        : "1",
       sale_rate: form.sale_rate,
       purchase_rate: form.purchase_rate,
       is_active: form.is_active,
@@ -225,7 +239,7 @@ export default function Products() {
                   <td>{row.sku}</td>
                   <td className="num">
                     <span className={`tag ${stockTone(row)}`}>
-                      {qty(row.quantity_on_hand)} {row.unit}
+                      {stockLabel(row)}
                     </span>
                   </td>
                   <td className="num">{money(row.purchase_rate)}</td>
@@ -251,6 +265,8 @@ export default function Products() {
                           size: row.size || "",
                           image_url: row.image_url || "",
                           unit: row.unit,
+                          purchase_unit: row.purchase_unit || "",
+                          units_per_purchase: row.units_per_purchase != null ? String(row.units_per_purchase) : "1",
                           sale_rate: row.sale_rate,
                           purchase_rate: row.purchase_rate,
                           is_active: row.is_active,
@@ -308,8 +324,8 @@ export default function Products() {
                 </div>
               </label>
               <label className="field">
-                <span>Unit</span>
-                <input value={form.unit} onChange={(event) => update("unit", event.target.value)} list="units" />
+                <span>Sale unit</span>
+                <input value={form.unit} onChange={(event) => update("unit", event.target.value)} list="units" placeholder="pcs" />
                 <datalist id="units">
                   <option value="pcs" />
                   <option value="kg" />
@@ -319,17 +335,39 @@ export default function Products() {
                 </datalist>
               </label>
               <label className="field">
-                <span>Purchase price</span>
+                <span>Purchase unit</span>
+                <input
+                  value={form.purchase_unit}
+                  onChange={(event) => update("purchase_unit", event.target.value)}
+                  list="units"
+                  placeholder="Same as sale unit"
+                />
+              </label>
+              <label className="field wide">
+                <span>1 {form.purchase_unit.trim() || form.unit || "purchase unit"} =</span>
+                <div className="unit-convert">
+                  <input
+                    inputMode="decimal"
+                    value={form.units_per_purchase}
+                    onChange={(event) => update("units_per_purchase", event.target.value)}
+                    disabled={!form.purchase_unit.trim() || form.purchase_unit.trim().toLowerCase() === form.unit.trim().toLowerCase()}
+                  />
+                  <span>{form.unit || "sale units"}</span>
+                </div>
+                <small className="hint">Example: purchase kg, sale pcs, and 1 kg = 10 pcs.</small>
+              </label>
+              <label className="field">
+                <span>Purchase price {form.purchase_unit.trim() ? `per ${form.purchase_unit.trim()}` : ""}</span>
                 <input inputMode="decimal" value={form.purchase_rate} onChange={(event) => update("purchase_rate", event.target.value)} />
               </label>
               <label className="field">
-                <span>Sales price</span>
+                <span>Sales price per {form.unit || "unit"}</span>
                 <input inputMode="decimal" value={form.sale_rate} onChange={(event) => update("sale_rate", event.target.value)} />
               </label>
               {!form.id && (
                 <>
                   <label className="field">
-                    <span>Opening quantity</span>
+                    <span>Opening quantity ({form.unit || "sale unit"})</span>
                     <input inputMode="decimal" value={form.opening_quantity} onChange={(event) => update("opening_quantity", event.target.value)} />
                   </label>
                   <label className="field">

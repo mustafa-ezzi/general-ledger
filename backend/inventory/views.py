@@ -87,7 +87,8 @@ def unit_costs(product_ids):
             invoice__status=PurchaseInvoice.CONFIRMED,
         ).select_related("invoice")
         for line in purchased_lines:
-            purchased_qty += line.quantity
+            stock_qty = line.stock_quantity if line.stock_quantity else line.quantity
+            purchased_qty += stock_qty
             subtotal = line.invoice.subtotal or Decimal("0")
             discount = line.invoice.discount_amount or Decimal("0")
             if subtotal > 0 and discount > 0:
@@ -96,10 +97,12 @@ def unit_costs(product_ids):
                 purchased_value += line.amount
         total_qty = opening_qty + purchased_qty
         total_value = opening_value + purchased_value
+        product = products[product_id]
         if total_qty > 0:
             costs[product_id] = total_value / total_qty
         else:
-            costs[product_id] = products[product_id].purchase_rate
+            factor = product.units_per_purchase or Decimal("1")
+            costs[product_id] = product.purchase_rate / factor if factor else product.purchase_rate
     return costs
 
 

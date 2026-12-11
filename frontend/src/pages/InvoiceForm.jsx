@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, errorText } from "../api";
 import ProductPicker from "../components/ProductPicker";
 import { Banner, FormSkeleton, PageHeader } from "../components/Ui";
-import { cleanDecimal, discountFromPercent, lineAmount, money, percentFromDiscount, qty, subtractMoney, sumMoney, todayISO } from "../format";
+import { cleanDecimal, discountFromPercent, lineAmount, money, percentFromDiscount, purchaseUnitOf, qty, subtractMoney, sumMoney, todayISO, unitsPerPurchase } from "../format";
 import { invoiceKinds } from "../invoiceKind";
 
 function blankLine(key) {
@@ -420,6 +420,13 @@ export default function InvoiceForm({ kind }) {
               const tax = meta.key === "sale" && line.line_type === "product" ? line.tax_percent || "0" : "0";
               const amount = lineAmount(line.quantity, rateFor(line) || "0", tax);
               const finalEach = lineAmount("1", rateFor(line) || "0", tax);
+              const qtyUnit = product
+                ? (meta.key === "purchase" ? purchaseUnitOf(product) : product.unit)
+                : "";
+              const factor = product ? unitsPerPurchase(product) : 1;
+              const stockFromPurchase = meta.key === "purchase" && product && factor !== 1 && Number(line.quantity) > 0
+                ? Number(line.quantity) * factor
+                : null;
               return (
                 <div className={`line ${meta.key === "sale" ? "sale" : ""} ${short ? "short" : ""}`} key={line.key}>
                   <label className="field">
@@ -447,7 +454,7 @@ export default function InvoiceForm({ kind }) {
                     )}
                   </label>
                   <label className="field">
-                    <span className="sr">Quantity</span>
+                    <span className="sr">Quantity{qtyUnit ? ` (${qtyUnit})` : ""}</span>
                     <input
                       inputMode="decimal"
                       value={line.quantity}
@@ -457,6 +464,9 @@ export default function InvoiceForm({ kind }) {
                       <small className="hint bad">
                         On hand {qty(available)} {product.unit}
                       </small>
+                    )}
+                    {stockFromPurchase != null && (
+                      <small className="hint">Adds {qty(stockFromPurchase)} {product.unit} to stock</small>
                     )}
                   </label>
                   <label className="field">

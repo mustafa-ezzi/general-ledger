@@ -14,6 +14,7 @@ class SalesLineSerializer(serializers.ModelSerializer):
             "sku",
             "unit",
             "quantity",
+            "stock_quantity",
             "rate",
             "tax_percent",
             "amount",

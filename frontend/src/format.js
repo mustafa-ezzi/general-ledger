@@ -142,6 +142,30 @@ export function stockTone(product) {
   return "ok";
 }
 
+export function purchaseUnitOf(product) {
+  return (product?.purchase_unit || product?.unit || "pcs").trim() || "pcs";
+}
+
+export function unitsPerPurchase(product) {
+  const factor = Number(product?.units_per_purchase || 1);
+  return factor > 0 ? factor : 1;
+}
+
+export function stockLabel(product, stockValue) {
+  const saleUnit = product?.unit || "pcs";
+  const stock = stockValue != null ? stockValue : product?.quantity_on_hand;
+  const saleText = `${qty(stock)} ${saleUnit}`;
+  const purchaseUnit = purchaseUnitOf(product);
+  const factor = unitsPerPurchase(product);
+  if (!purchaseUnit || purchaseUnit.toLowerCase() === saleUnit.toLowerCase() || factor === 1) {
+    return saleText;
+  }
+  const purchaseQty = product?.purchase_quantity_on_hand != null
+    ? product.purchase_quantity_on_hand
+    : Number(stock) / factor;
+  return `${saleText} · ${qty(purchaseQty)} ${purchaseUnit}`;
+}
+
 export function greeting(date = new Date()) {
   const hour = date.getHours();
   if (hour < 12) return "Good morning";

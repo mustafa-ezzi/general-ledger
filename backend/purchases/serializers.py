@@ -6,7 +6,19 @@ from purchases.models import PurchaseInvoice, PurchaseLine
 class PurchaseLineSerializer(serializers.ModelSerializer):
     class Meta:
         model = PurchaseLine
-        fields = ["id", "line_type", "product", "product_name", "sku", "unit", "quantity", "rate", "amount"]
+        fields = [
+            "id",
+            "line_type",
+            "product",
+            "product_name",
+            "sku",
+            "unit",
+            "quantity",
+            "stock_quantity",
+            "units_per_purchase",
+            "rate",
+            "amount",
+        ]
 
 
 class PurchaseInvoiceSerializer(serializers.ModelSerializer):

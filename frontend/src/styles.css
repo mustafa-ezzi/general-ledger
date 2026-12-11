@@ -413,6 +413,8 @@ td .pill { margin-left: 0.45rem; }
 
 .parties-layout { display: grid; grid-template-columns: 300px 1fr; gap: 0.5rem; align-items: start; }
 .parties-layout .card { display: grid; gap: 0.5rem; }
+.unit-convert { display: flex; align-items: center; gap: 0.5rem; }
+.unit-convert input { max-width: 8rem; }
 .picture-row { display: flex; gap: 0.7rem; align-items: center; }
 .picture-row .btn { margin-top: 0.4rem; }
 .picture-preview, .picture-empty, .picture-cell img {

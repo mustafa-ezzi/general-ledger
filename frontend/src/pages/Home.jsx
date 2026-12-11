@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { api, errorText } from "../api";
 import { StockChart, TrendChart } from "../components/Charts";
 import { Banner, OverviewSkeleton, PageHeader } from "../components/Ui";
-import { formatDateTime, money, qty, stockTone } from "../format";
+import { formatDateTime, money, qty, stockLabel, stockTone } from "../format";
 
 const periods = [
   { id: "today", label: "Today" },
@@ -109,7 +109,7 @@ export default function Home() {
                       <p>{[product.brand, product.size, product.sku].filter(Boolean).join(" · ")}</p>
                     </div>
                     <span className={`tag ${stockTone(product)}`}>
-                      {qty(product.quantity_on_hand)} {product.unit}
+                      {stockLabel(product)}
                     </span>
                   </li>
                 ))}

@@ -70,6 +70,8 @@ class PurchaseLine(models.Model):
     sku = models.CharField(max_length=40, blank=True)
     unit = models.CharField(max_length=24, blank=True)
     quantity = models.DecimalField(max_digits=14, decimal_places=3)
+    stock_quantity = models.DecimalField(max_digits=14, decimal_places=3, default=0)
+    units_per_purchase = models.DecimalField(max_digits=14, decimal_places=3, default=1)
     rate = models.DecimalField(max_digits=12, decimal_places=2)
     amount = models.DecimalField(max_digits=14, decimal_places=2)
 

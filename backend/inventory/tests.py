@@ -769,6 +769,57 @@ class LedgerApiTests(APITestCase):
         self.assertEqual(too_much.status_code, 400, too_much.content)
         assert_ledger_clean()
 
+    def test_purchase_unit_converts_into_sale_stock(self):
+        from inventory.services import get_default_warehouse
+
+        warehouse = get_default_warehouse()
+        product = self.product(
+            name="Flour",
+            unit="pcs",
+            purchase_unit="kg",
+            units_per_purchase="10",
+            opening_quantity="0",
+            sale_rate="50.00",
+            purchase_rate="400.00",
+        )
+        supplier = self.party()
+        customer = self.party(name="Buyer", party_type="customer")
+        purchase = self.client.post(
+            "/api/purchases/",
+            {
+                "date": "2026-12-11",
+                "party_id": supplier["id"],
+                "warehouse_id": warehouse.id,
+                "lines": [{"product_id": product["id"], "quantity": "4", "rate": "400.00"}],
+            },
+            format="json",
+        )
+        self.assertEqual(purchase.status_code, 201, purchase.content)
+        self.assertEqual(purchase.data["lines"][0]["unit"], "kg")
+        self.assertEqual(Decimal(purchase.data["lines"][0]["quantity"]), Decimal("4.000"))
+        self.assertEqual(Decimal(purchase.data["lines"][0]["stock_quantity"]), Decimal("40.000"))
+        self.assertEqual(Decimal(purchase.data["total"]), Decimal("1600.00"))
+        confirmed = self.client.post(f"/api/purchases/{purchase.data['id']}/confirm/")
+        self.assertEqual(confirmed.status_code, 200, confirmed.content)
+        self.assertEqual(self.quantity(product["id"]), Decimal("40"))
+        sale = self.client.post(
+            "/api/sales/",
+            {
+                "date": "2026-12-11",
+                "party_id": customer["id"],
+                "warehouse_id": warehouse.id,
+                "lines": [{"product_id": product["id"], "quantity": "15", "rate": "50.00"}],
+            },
+            format="json",
+        )
+        self.assertEqual(sale.status_code, 201, sale.content)
+        sold = self.client.post(f"/api/sales/{sale.data['id']}/confirm/")
+        self.assertEqual(sold.status_code, 200, sold.content)
+        self.assertEqual(self.quantity(product["id"]), Decimal("25"))
+        detail = self.client.get(f"/api/products/{product['id']}/")
+        self.assertEqual(Decimal(detail.data["purchase_quantity_on_hand"]), Decimal("2.500"))
+        assert_ledger_clean()
+
     def test_warehouse_stock_is_separate_for_sales(self):
         from inventory.services import create_warehouse, get_default_warehouse
 

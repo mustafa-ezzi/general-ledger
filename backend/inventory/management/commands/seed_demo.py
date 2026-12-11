@@ -5,7 +5,14 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from inventory.services import confirm_purchase, confirm_sale, create_product, create_purchase, create_sale
+from inventory.services import (
+    confirm_purchase,
+    confirm_sale,
+    create_product,
+    create_purchase,
+    create_sale,
+    get_default_warehouse,
+)
 from parties.models import Party
 from products.models import Product
 
@@ -79,8 +86,10 @@ class Command(BaseCommand):
                 address="Gulshan, Karachi",
             )
             today = timezone.localdate()
+            warehouse = get_default_warehouse()
             purchase = create_purchase(
                 party=habib,
+                warehouse=warehouse,
                 date=today,
                 notes="Morning delivery.",
                 lines=[
@@ -91,6 +100,7 @@ class Command(BaseCommand):
             confirm_purchase(purchase.id)
             sale = create_sale(
                 party=noor,
+                warehouse=warehouse,
                 date=today,
                 notes="Counter sale.",
                 lines=[
@@ -101,6 +111,7 @@ class Command(BaseCommand):
             confirm_sale(sale.id)
             create_purchase(
                 party=habib,
+                warehouse=warehouse,
                 date=today,
                 notes="Waiting for the delivery note.",
                 lines=[{"product_id": sugar.id, "quantity": Decimal("20"), "rate": Decimal("155.00")}],

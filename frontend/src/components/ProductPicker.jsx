@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { qty } from "../format";
+import { stockLabel } from "../format";
 
 function productLabel(item) {
   const name = [item.name, item.brand, item.size, item.sku].filter(Boolean).join(" · ");
-  return `${name} · ${qty(item.quantity_on_hand)} ${item.unit}`;
+  return `${name} · ${stockLabel(item)}`;
 }
 
 export default function ProductPicker({ products, value, onChange, inputRef }) {

@@ -131,12 +131,26 @@ def ensure_stock(locked, totals, detail, warehouse):
         raise StockError(f"{detail} Short at {warehouse.name}: {names}.", shortages)
 
 
+def line_stock_qty(line):
+    value = getattr(line, "stock_quantity", None)
+    if value is None:
+        return qty(line.quantity)
+    return qty(value)
+
+
+def to_stock_quantity(quantity, units_per_purchase):
+    factor = qty(units_per_purchase or 1)
+    if factor <= 0:
+        raise StockError("Units per purchase must be greater than zero.")
+    return qty(quantity * factor)
+
+
 def totals_by_product(lines):
     totals = {}
     for line in lines:
         if not line.product_id:
             continue
-        totals[line.product_id] = qty(totals.get(line.product_id, Decimal("0")) + line.quantity)
+        totals[line.product_id] = qty(totals.get(line.product_id, Decimal("0")) + line_stock_qty(line))
     return totals
 
 
@@ -213,15 +227,32 @@ def record_movement(
 
 def record_opening(product, quantity, warehouse=None):
     warehouse = warehouse or get_default_warehouse()
+    factor = qty(product.units_per_purchase or 1)
+    rate = money(product.purchase_rate / factor) if factor else money(product.purchase_rate)
     record_movement(
         product_id=product.id,
         direction=InventoryMovement.IN,
         quantity=quantity,
-        rate=product.purchase_rate,
+        rate=rate,
         source_type=InventoryMovement.OPENING,
         warehouse=warehouse,
         note="Opening stock",
     )
+
+
+def normalize_product_units(fields):
+    unit = " ".join((fields.get("unit") or "pcs").split()) or "pcs"
+    purchase_unit = " ".join((fields.get("purchase_unit") or "").split())
+    factor = qty(fields.get("units_per_purchase") or 1)
+    if factor <= 0:
+        raise StockError("Units per purchase must be greater than zero.")
+    if not purchase_unit or purchase_unit.lower() == unit.lower():
+        purchase_unit = ""
+        factor = Decimal("1.000")
+    fields["unit"] = unit
+    fields["purchase_unit"] = purchase_unit
+    fields["units_per_purchase"] = factor
+    return fields
 
 
 @transaction.atomic
@@ -234,6 +265,7 @@ def create_product(**fields):
     fields["purchase_rate"] = money(fields["purchase_rate"])
     fields.pop("sku", None)
     fields.pop("reorder_level", None)
+    fields = normalize_product_units(fields)
     fields["sku"] = allocate_number("product", "PRD")
     product = Product.objects.create(**fields)
     warehouse = resolve_warehouse(warehouse_id) if warehouse_id else get_default_warehouse()
@@ -364,6 +396,8 @@ def prepare_lines(rows, *, rate_attr, allow_inactive_ids=None):
                     "sku": "",
                     "unit": "",
                     "quantity": quantity,
+                    "stock_quantity": Decimal("0"),
+                    "units_per_purchase": Decimal("1"),
                     "rate": rate,
                     "tax_percent": Decimal("0"),
                     "amount": line_amount(quantity, rate, Decimal("0")),
@@ -383,14 +417,28 @@ def prepare_lines(rows, *, rate_attr, allow_inactive_ids=None):
         if rate < 0:
             raise StockError("Rate cannot be negative.")
         tax = line_tax(row, rate_attr, "product")
+        if rate_attr == "purchase_rate":
+            purchase_unit = product.resolved_purchase_unit()
+            factor = qty(product.units_per_purchase or 1)
+            if factor <= 0:
+                raise StockError(f"{product.name}: units per purchase must be greater than zero.")
+            stock_quantity = to_stock_quantity(quantity, factor)
+            unit = purchase_unit
+            units_per_purchase = factor
+        else:
+            stock_quantity = quantity
+            unit = product.unit
+            units_per_purchase = Decimal("1")
         prepared.append(
             {
                 "line_type": "product",
                 "product": product,
                 "name": product.name,
                 "sku": product.sku,
-                "unit": product.unit,
+                "unit": unit,
                 "quantity": quantity,
+                "stock_quantity": stock_quantity,
+                "units_per_purchase": units_per_purchase,
                 "rate": rate,
                 "tax_percent": tax,
                 "amount": line_amount(quantity, rate, tax),
@@ -434,9 +482,12 @@ def write_lines(invoice, prepared, line_model, *, discount_percent=0, discount_a
             "sku": row["sku"],
             "unit": row["unit"],
             "quantity": row["quantity"],
+            "stock_quantity": row["stock_quantity"],
             "rate": row["rate"],
             "amount": row["amount"],
         }
+        if line_model is PurchaseLine:
+            fields["units_per_purchase"] = row["units_per_purchase"]
         if line_model is SalesLine:
             fields["tax_percent"] = row["tax_percent"]
         line_model.objects.create(**fields)
@@ -504,9 +555,11 @@ def adjust_posted_lines(
     discount_by="percent",
 ):
     old_lines = list(invoice.lines.all())
-    old_totals = _sum_qty((line.product_id, line.quantity) for line in old_lines if line.product_id)
+    old_totals = _sum_qty((line.product_id, line_stock_qty(line)) for line in old_lines if line.product_id)
     prepared = prepare_lines(rows, rate_attr=rate_attr, allow_inactive_ids=old_totals.keys())
-    new_totals = _sum_qty((row["product"].id, row["quantity"]) for row in prepared if row["product"] is not None)
+    new_totals = _sum_qty(
+        (row["product"].id, row["stock_quantity"]) for row in prepared if row["product"] is not None
+    )
     product_ids = set(old_totals) | set(new_totals)
     lock_products(product_ids)
     note = "Purchase edited" if inward else "Sale edited"
@@ -659,7 +712,7 @@ def _apply(invoice, *, direction, source_type, note, link_field, check_stock, st
         kwargs = {
             "product_id": line.product_id,
             "direction": direction,
-            "quantity": line.quantity,
+            "quantity": line_stock_qty(line),
             "rate": line.rate,
             "source_type": source_type,
             "warehouse": warehouse,

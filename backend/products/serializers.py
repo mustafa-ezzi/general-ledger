@@ -3,7 +3,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from rest_framework import serializers
 
 from inventory.models import WarehouseStock
-from inventory.services import create_product, money
+from inventory.services import StockError, create_product, money, normalize_product_units
 from products.images import delete_image, image_id_from_url
 from products.models import Product
 
@@ -18,6 +18,13 @@ class ProductSerializer(serializers.ModelSerializer):
         rounding=ROUND_HALF_UP,
     )
     warehouse_id = serializers.IntegerField(required=False, write_only=True, allow_null=True)
+    units_per_purchase = serializers.DecimalField(
+        max_digits=14,
+        decimal_places=3,
+        required=False,
+        min_value=Decimal("0.001"),
+        rounding=ROUND_HALF_UP,
+    )
     sale_rate = serializers.DecimalField(
         max_digits=12, decimal_places=2, min_value=Decimal("0"), rounding=ROUND_HALF_UP
     )
@@ -26,6 +33,7 @@ class ProductSerializer(serializers.ModelSerializer):
     )
     quantity_on_hand = serializers.DecimalField(max_digits=14, decimal_places=3, read_only=True)
     warehouse_quantity = serializers.SerializerMethodField()
+    purchase_quantity_on_hand = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
@@ -37,9 +45,12 @@ class ProductSerializer(serializers.ModelSerializer):
             "size",
             "image_url",
             "unit",
+            "purchase_unit",
+            "units_per_purchase",
             "sale_rate",
             "purchase_rate",
             "quantity_on_hand",
+            "purchase_quantity_on_hand",
             "warehouse_quantity",
             "is_active",
             "opening_quantity",
@@ -58,6 +69,19 @@ class ProductSerializer(serializers.ModelSerializer):
             return obj.filtered_warehouse_qty
         row = WarehouseStock.objects.filter(product_id=obj.id, warehouse_id=warehouse_id).first()
         return row.quantity if row else Decimal("0.000")
+
+    def get_purchase_quantity_on_hand(self, obj):
+        factor = obj.units_per_purchase or Decimal("1")
+        if not factor or factor == 0:
+            return None
+        stock = obj.quantity_on_hand or Decimal("0")
+        request = self.context.get("request")
+        warehouse_id = request.query_params.get("warehouse") if request else None
+        if warehouse_id:
+            stock = self.get_warehouse_quantity(obj)
+            if stock is None:
+                return None
+        return (Decimal(stock) / Decimal(factor)).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
 
     def validate(self, attrs):
         if self.instance is not None and "opening_quantity" in getattr(self, "initial_data", {}):
@@ -94,8 +118,11 @@ class ProductSerializer(serializers.ModelSerializer):
     def validate_unit(self, value):
         value = value.strip()
         if not value:
-            raise serializers.ValidationError("Enter a unit, such as pcs or kg.")
+            raise serializers.ValidationError("Enter a sale unit, such as pcs or kg.")
         return value
+
+    def validate_purchase_unit(self, value):
+        return " ".join((value or "").split())
 
     def validate_sale_rate(self, value):
         return money(value)
@@ -104,11 +131,22 @@ class ProductSerializer(serializers.ModelSerializer):
         return money(value)
 
     def create(self, validated_data):
-        return create_product(**validated_data)
+        try:
+            return create_product(**validated_data)
+        except StockError as exc:
+            raise serializers.ValidationError(exc.detail)
 
     def update(self, instance, validated_data):
         previous_image = instance.image_id
         validated_data.pop("opening_quantity", None)
+        try:
+            validated_data = normalize_product_units({**{
+                "unit": instance.unit,
+                "purchase_unit": instance.purchase_unit,
+                "units_per_purchase": instance.units_per_purchase,
+            }, **validated_data})
+        except StockError as exc:
+            raise serializers.ValidationError(exc.detail)
         instance = super().update(instance, validated_data)
         if previous_image and previous_image != instance.image_id:
             delete_image(previous_image)
