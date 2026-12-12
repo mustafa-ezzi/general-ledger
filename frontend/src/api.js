@@ -27,10 +27,22 @@ function flatten(value) {
   return "";
 }
 
+function humanizeDetail(detail) {
+  if (typeof detail !== "string") return "";
+  const trimmed = detail.trim();
+  if (!trimmed) return "";
+  if (/<!doctype html>|<html[\s>]|Server Error \(500\)/i.test(trimmed)) {
+    return "Server error (500). Try again; if it persists, the API database may need a migrate.";
+  }
+  return trimmed;
+}
+
 export function errorText(error) {
   const payload = error?.payload;
-  if (payload && typeof payload.detail === "string" && payload.detail) return payload.detail;
-  return flatten(payload) || error?.message || "Something went wrong.";
+  if (payload && typeof payload.detail === "string" && payload.detail) {
+    return humanizeDetail(payload.detail);
+  }
+  return humanizeDetail(flatten(payload)) || error?.message || "Something went wrong.";
 }
 
 export async function api(path, { method = "GET", body, params } = {}) {
