@@ -9,7 +9,9 @@ import InvoiceForm from "./pages/InvoiceForm";
 import InvoiceList from "./pages/InvoiceList";
 import Login from "./pages/Login";
 import Parties from "./pages/Parties";
+import PartyLedger from "./pages/PartyLedger";
 import Products from "./pages/Products";
+import Settlement from "./pages/Settlement";
 import Warehouses from "./pages/Warehouses";
 
 function RequireAuth() {
@@ -57,6 +59,9 @@ export default function App() {
             <Route path="sales/:id/edit" element={<InvoiceForm kind="sale" />} />
             <Route path="warehouses" element={<Warehouses />} />
             <Route path="parties" element={<Parties />} />
+            <Route path="receivables" element={<Settlement kind="receivable" />} />
+            <Route path="payables" element={<Settlement kind="payable" />} />
+            <Route path="party-ledger" element={<PartyLedger />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Route>

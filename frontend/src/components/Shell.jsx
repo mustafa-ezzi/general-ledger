@@ -82,6 +82,38 @@ const links = [
     ),
   },
   {
+    to: "/receivables",
+    label: "Receivables",
+    icon: (
+      <Icon>
+        <path d="M4 7h16v10H4z" {...stroke} />
+        <path d="M8 12h5M8 15h8" {...stroke} />
+        <path d="m16 4 3 3-3 3" {...stroke} />
+      </Icon>
+    ),
+  },
+  {
+    to: "/payables",
+    label: "Payables",
+    icon: (
+      <Icon>
+        <path d="M4 7h16v10H4z" {...stroke} />
+        <path d="M8 12h5M8 15h8" {...stroke} />
+        <path d="m8 4-3 3 3 3" {...stroke} />
+      </Icon>
+    ),
+  },
+  {
+    to: "/party-ledger",
+    label: "Party ledger",
+    icon: (
+      <Icon>
+        <path d="M6 4h9l3 3v13H6z" {...stroke} />
+        <path d="M9 11h6M9 14h6M9 17h4" {...stroke} />
+      </Icon>
+    ),
+  },
+  {
     to: "/parties",
     label: "Parties",
     icon: (
