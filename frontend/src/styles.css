@@ -413,6 +413,18 @@ td .pill { margin-left: 0.45rem; }
 
 .parties-layout { display: grid; grid-template-columns: 300px 1fr; gap: 0.5rem; align-items: start; }
 .parties-layout .card { display: grid; gap: 0.5rem; }
+.whatsapp-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); gap: 0.5rem; align-items: start; }
+.whatsapp-qr-card { text-align: center; }
+.whatsapp-qr {
+  width: min(100%, 260px);
+  height: auto;
+  margin: 0.5rem auto 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  display: block;
+}
+.good-text { color: var(--good); }
 .settlement-layout { display: grid; grid-template-columns: minmax(220px, 320px) 1fr; gap: 0.5rem; align-items: start; }
 .settlement-parties { max-height: calc(100vh - 8rem); overflow: auto; }
 .settlement-detail { display: grid; gap: 0.5rem; min-width: 0; }
@@ -566,7 +578,7 @@ tr.active-row td { border-color: #d5e2db; }
 }
 
 @media (max-width: 980px) {
-  .stats, .split, .charts, .parties-layout, .settlement-layout { grid-template-columns: 1fr; }
+  .stats, .split, .charts, .parties-layout, .settlement-layout, .whatsapp-layout { grid-template-columns: 1fr; }
   .settlement-stats { grid-template-columns: 1fr 1fr 1fr; }
   .bars li { grid-template-columns: 5.5rem 1fr auto; }
 }

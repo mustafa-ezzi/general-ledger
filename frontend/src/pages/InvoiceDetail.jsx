@@ -18,6 +18,7 @@ export default function InvoiceDetail({ kind, variant = "invoice" }) {
   const [missing, setMissing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [askDelete, setAskDelete] = useState(false);
+  const [whatsappOk, setWhatsappOk] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -30,10 +31,35 @@ export default function InvoiceDetail({ kind, variant = "invoice" }) {
         if (err.status === 404) setMissing(true);
         else setError(errorText(err));
       });
+    api("/whatsapp/status/")
+      .then((data) => {
+        if (live) setWhatsappOk(Boolean(data.configured && data.connected));
+      })
+      .catch(() => {
+        if (live) setWhatsappOk(false);
+      });
     return () => {
       live = false;
     };
   }, [id, meta.api]);
+
+  async function sendWhatsApp() {
+    if (!invoice) return;
+    setBusy(true);
+    setError("");
+    setFlash("");
+    try {
+      await api("/whatsapp/send-invoice/", {
+        method: "POST",
+        body: { invoice_kind: meta.key, invoice_id: invoice.id },
+      });
+      setFlash("Invoice sent on WhatsApp.");
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function confirmInvoice() {
     setBusy(true);
@@ -82,6 +108,23 @@ export default function InvoiceDetail({ kind, variant = "invoice" }) {
             <>
               <Link className="btn ghost" to={meta.base}>Back to invoices</Link>
               <button className="btn ghost" type="button" onClick={() => window.print()}>Print</button>
+              {!challan && (
+                <button
+                  className="btn ghost"
+                  type="button"
+                  disabled={busy || !invoice.party_phone || !whatsappOk}
+                  title={
+                    !invoice.party_phone
+                      ? "Add a phone number on this party first"
+                      : !whatsappOk
+                        ? "Connect WhatsApp in the sidebar first"
+                        : "Send invoice PDF on WhatsApp"
+                  }
+                  onClick={sendWhatsApp}
+                >
+                  Send WhatsApp
+                </button>
+              )}
               {meta.key === "sale" && !challan && (
                 <Link className="btn ghost" to={`/sales/${invoice.id}/challan`}>Challan</Link>
               )}

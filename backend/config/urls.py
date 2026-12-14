@@ -19,6 +19,13 @@ from payments.views import (
 from products.views import ProductImageUploadView, ProductViewSet
 from purchases.views import PurchaseInvoiceViewSet
 from sales.views import SalesInvoiceViewSet
+from whatsapp.views import (
+    WhatsAppDisconnectView,
+    WhatsAppQrView,
+    WhatsAppSendInvoiceView,
+    WhatsAppStatusView,
+    WhatsAppWebhookView,
+)
 
 admin.site.site_header = "General Ledger"
 admin.site.site_title = "General Ledger"
@@ -46,5 +53,10 @@ urlpatterns = [
     path("api/payables/payments/", PayablePaymentCreateView.as_view()),
     path("api/party-ledger/", PartyLedgerListView.as_view()),
     path("api/party-ledger/<int:party_id>/", PartyLedgerDetailView.as_view()),
+    path("api/whatsapp/status/", WhatsAppStatusView.as_view()),
+    path("api/whatsapp/qr/", WhatsAppQrView.as_view()),
+    path("api/whatsapp/disconnect/", WhatsAppDisconnectView.as_view()),
+    path("api/whatsapp/send-invoice/", WhatsAppSendInvoiceView.as_view()),
+    path("api/whatsapp/webhook/", WhatsAppWebhookView.as_view()),
     path("api/", include(router.urls)),
 ]
