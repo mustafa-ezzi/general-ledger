@@ -85,7 +85,7 @@ class WhatsAppApiTests(APITestCase):
             {
                 "EVOLUTION_API_URL": "https://evolution.example",
                 "EVOLUTION_API_KEY": "test-key",
-                "EVOLUTION_INSTANCE": "general-ledger",
+                "EVOLUTION_INSTANCE": "mufaddal",
             },
             clear=False,
         ):
@@ -111,7 +111,7 @@ class WhatsAppApiTests(APITestCase):
             {
                 "EVOLUTION_API_URL": "https://evolution.example",
                 "EVOLUTION_API_KEY": "test-key",
-                "EVOLUTION_INSTANCE": "general-ledger",
+                "EVOLUTION_INSTANCE": "mufaddal",
             },
             clear=False,
         ):
@@ -138,7 +138,7 @@ class WhatsAppApiTests(APITestCase):
             {
                 "EVOLUTION_API_URL": "https://evolution.example",
                 "EVOLUTION_API_KEY": "test-key",
-                "EVOLUTION_INSTANCE": "general-ledger",
+                "EVOLUTION_INSTANCE": "mufaddal",
                 "WHATSAPP_DEFAULT_COUNTRY": "92",
             },
             clear=False,

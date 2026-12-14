@@ -47,7 +47,15 @@ h1, h2, .bill-brand, .stat strong, .bill-total strong, .invoice-bar strong {
   gap: 0.6rem;
   background: white;
 }
-.splash p { margin: 0; font-size: 1.05rem; font-weight: 600; color: var(--ink); }
+.splash p {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: center;
+  max-width: 18rem;
+  padding: 0 1rem;
+}
 
 .brand { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
 .brand-mark {
@@ -64,14 +72,15 @@ h1, h2, .bill-brand, .stat strong, .bill-total strong, .invoice-bar strong {
   letter-spacing: 0.04em;
 }
 aside .brand-mark { background: rgba(255, 255, 255, 0.1); }
-.brand-copy { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
-.brand-copy strong { font-size: 0.95rem; font-weight: 600; }
+.brand-copy { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.brand-copy strong { font-size: 0.92rem; font-weight: 600; }
 .brand-copy em {
   font-style: normal;
   color: #b7c4bc;
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  white-space: normal;
 }
 .login-card .brand-copy em { color: var(--muted); }
 
@@ -514,7 +523,7 @@ tr.active-row td { border-color: #d5e2db; }
   width: 2.6rem; height: 2.6rem; border-radius: 10px; background: var(--sidebar); color: #fff;
   display: grid; place-items: center; font-weight: 700; letter-spacing: 0.04em; font-size: 0.95rem;
 }
-.bill-company { margin: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+.bill-company { margin: 0; font-size: 0.98rem; font-weight: 700; letter-spacing: -0.01em; max-width: 16rem; }
 .bill-tagline { margin: 0.1rem 0 0; color: var(--muted); font-size: 0.78rem; }
 .bill-title { text-align: right; }
 .bill-title h2 { margin: 0; font-size: 1.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink); }

@@ -48,7 +48,7 @@ def build_invoice_pdf(*, kind, invoice, lines):
     party_label = "Supplier" if is_purchase else "Billed to"
 
     story = [
-        Paragraph("General Ledger", title_style),
+        Paragraph("Mufaddal General Order Suppliers", title_style),
         Paragraph("Inventory &amp; Invoicing", muted),
         Spacer(1, 8),
         Paragraph(label, styles["Heading2"]),

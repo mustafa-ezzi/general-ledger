@@ -1,4 +1,4 @@
-"""General Ledger settings.
+"""Mufaddal General Order Suppliers settings.
 
 PostgreSQL is used when DATABASE_URL is set.
 Without that variable, local development uses a SQLite file so the app still runs.
@@ -27,7 +27,7 @@ def load_env(path):
 load_env(BASE_DIR.parent / ".env")
 load_env(BASE_DIR / ".env")
 
-SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-general-ledger-change-me")
+SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-mufaddal-change-me")
 DEBUG = os.environ.get("DEBUG", "1") == "1"
 ALLOWED_HOSTS = [
     host.strip()

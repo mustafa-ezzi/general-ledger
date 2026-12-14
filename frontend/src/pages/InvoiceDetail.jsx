@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { api, errorText } from "../api";
 import { Banner, BillSkeleton, Modal, PageHeader, StatusPill } from "../components/Ui";
+import { BRAND_NAME, BRAND_SHORT, BRAND_TAGLINE } from "../brand";
 import { formatDate, lineAmount, money, qty } from "../format";
 import { invoiceKinds } from "../invoiceKind";
 
@@ -167,10 +168,10 @@ export default function InvoiceDetail({ kind, variant = "invoice" }) {
           {invoice.status === "cancelled" && <div className="stamp">Cancelled</div>}
           <header className="bill-head">
             <div className="bill-identity">
-              <div className="bill-logo" aria-hidden="true">GL</div>
+              <div className="bill-logo" aria-hidden="true">{BRAND_SHORT}</div>
               <div>
-                <p className="bill-company">General Ledger</p>
-                <p className="bill-tagline">Inventory &amp; Invoicing</p>
+                <p className="bill-company">{BRAND_NAME}</p>
+                <p className="bill-tagline">{BRAND_TAGLINE}</p>
               </div>
             </div>
             <div className="bill-title">

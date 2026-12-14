@@ -1,17 +1,18 @@
 import { useEffect } from "react";
+import { BRAND_NAME, BRAND_SHORT } from "../brand";
 
 export function Splash() {
   return (
     <div className="splash">
-      <div className="brand-mark">GL</div>
-      <p>General Ledger</p>
+      <div className="brand-mark">{BRAND_SHORT}</div>
+      <p>{BRAND_NAME}</p>
     </div>
   );
 }
 
 export function PageHeader({ eyebrow, title, lede, actions }) {
   useEffect(() => {
-    document.title = title ? `${title} · General Ledger` : "General Ledger";
+    document.title = title ? `${title} · ${BRAND_NAME}` : BRAND_NAME;
   }, [title]);
   return (
     <header className="page-head">

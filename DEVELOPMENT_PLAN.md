@@ -196,7 +196,7 @@ Auth for the first version: Django login with a session or token for staff users
 ## 7. Project layout
 
 ```text
-general-ledger/
+mufaddal-general-order-suppliers/
   DEVELOPMENT_PLAN.md
   backend/                 Django project
     config/                settings, urls

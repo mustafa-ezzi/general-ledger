@@ -17,7 +17,7 @@ def evolution_configured():
 
 
 def instance_name():
-    return (os.environ.get("EVOLUTION_INSTANCE") or "general-ledger").strip() or "general-ledger"
+    return (os.environ.get("EVOLUTION_INSTANCE") or "mufaddal").strip() or "mufaddal"
 
 
 class EvolutionClient:

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
+import { BRAND_SHORT } from "../brand";
 
 function Icon({ children }) {
   return (
@@ -161,10 +162,10 @@ export default function Shell() {
       <aside>
         <div className="aside-top">
           <div className="brand">
-            <span className="brand-mark">GL</span>
+            <span className="brand-mark">{BRAND_SHORT}</span>
             <span className="brand-copy">
-              <strong>General</strong>
-              <em>Ledger</em>
+              <strong>Mufaddal</strong>
+              <em>General Order Suppliers</em>
             </span>
           </div>
           <button
