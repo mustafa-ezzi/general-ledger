@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, errorText } from "../api";
 import { Banner, PageHeader } from "../components/Ui";
@@ -9,23 +9,33 @@ export default function WhatsApp() {
   const [error, setError] = useState("");
   const [flash, setFlash] = useState("");
   const [busy, setBusy] = useState(false);
+  const [qrBusy, setQrBusy] = useState(false);
+  const connectedRef = useRef(false);
 
   async function refreshStatus() {
     const data = await api("/whatsapp/status/");
     setStatus(data);
+    connectedRef.current = Boolean(data.connected);
     return data;
   }
 
   async function refreshQr() {
-    const data = await api("/whatsapp/qr/");
-    setQrcode(data.qrcode || "");
-    setStatus((current) => ({
-      ...(current || {}),
-      configured: true,
-      connected: Boolean(data.connected),
-      state: data.state,
-    }));
-    return data;
+    setQrBusy(true);
+    try {
+      const data = await api("/whatsapp/qr/");
+      setQrcode(data.qrcode || "");
+      setStatus((current) => ({
+        ...(current || {}),
+        configured: true,
+        connected: Boolean(data.connected),
+        state: data.state,
+      }));
+      connectedRef.current = Boolean(data.connected);
+      if (data.connected) setFlash("WhatsApp connected.");
+      return data;
+    } finally {
+      setQrBusy(false);
+    }
   }
 
   useEffect(() => {
@@ -48,6 +58,7 @@ export default function WhatsApp() {
     };
   }, []);
 
+  // Poll connection state only. Do NOT regenerate QR here — that cancels the scan.
   useEffect(() => {
     if (!status?.configured || status.connected) return undefined;
     const timer = setInterval(() => {
@@ -56,14 +67,26 @@ export default function WhatsApp() {
           if (data.connected) {
             setQrcode("");
             setFlash("WhatsApp connected.");
-            return null;
           }
-          return refreshQr();
         })
         .catch(() => {});
-    }, 4000);
+    }, 3000);
     return () => clearInterval(timer);
   }, [status?.configured, status?.connected]);
+
+  async function onNewQr() {
+    setBusy(true);
+    setError("");
+    setFlash("");
+    try {
+      await refreshQr();
+      setFlash("New QR ready. Scan it now before it expires.");
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function onDisconnect() {
     setBusy(true);
@@ -72,6 +95,7 @@ export default function WhatsApp() {
     try {
       const data = await api("/whatsapp/disconnect/", { method: "POST" });
       setStatus((current) => ({ ...(current || {}), ...data, configured: true, connected: false }));
+      connectedRef.current = false;
       setFlash("Disconnected. Scan a new QR to reconnect.");
       await refreshQr();
     } catch (err) {
@@ -118,16 +142,21 @@ export default function WhatsApp() {
                 </strong>
               </p>
               <p className="hint">
-                Scan the QR with the business phone: WhatsApp → Linked devices → Link a device.
-                After it connects, open any invoice and use Send WhatsApp. The party must have a phone number.
+                Keep this page open. On your phone open WhatsApp → Linked devices → Link a device,
+                then scan the QR once. Do not keep requesting a new QR while scanning.
               </p>
-              {connected && (
-                <div className="form-actions">
+              <div className="form-actions">
+                {!connected && (
+                  <button className="btn" type="button" disabled={busy || qrBusy} onClick={onNewQr}>
+                    {qrBusy ? "Loading QR…" : "New QR"}
+                  </button>
+                )}
+                {connected && (
                   <button className="btn ghost" type="button" disabled={busy} onClick={onDisconnect}>
                     Disconnect
                   </button>
-                </div>
-              )}
+                )}
+              </div>
             </>
           )}
         </div>
@@ -139,7 +168,7 @@ export default function WhatsApp() {
             <img className="whatsapp-qr" src={qrcode} alt="WhatsApp QR code" />
           )}
           {!connected && configured && !qrcode && (
-            <p className="hint">Loading QR…</p>
+            <p className="hint">{qrBusy ? "Loading QR…" : "Click New QR to generate a code."}</p>
           )}
           {!configured && <p className="hint">Configure Evolution API first.</p>}
         </div>

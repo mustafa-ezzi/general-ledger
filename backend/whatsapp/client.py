@@ -136,6 +136,14 @@ class EvolutionClient:
             qrcode = f"data:image/png;base64,{qrcode}"
         return {"raw": data, "qrcode": qrcode or ""}
 
+    def restart(self):
+        try:
+            return self._request("POST", f"/instance/restart/{self.instance}", {})
+        except EvolutionError as exc:
+            if exc.status in (404, 400):
+                return {"detail": "restart skipped"}
+            raise
+
     def logout(self):
         try:
             return self._request("DELETE", f"/instance/logout/{self.instance}")

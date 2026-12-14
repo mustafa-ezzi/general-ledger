@@ -72,6 +72,9 @@ def get_qr():
     remember_state(state)
     if state == "open":
         return {"connected": True, "state": state, "qrcode": ""}
+    # Wake a stuck closed session before asking for a fresh QR.
+    if state in ("close", "closed", ""):
+        client.restart()
     qr = client.connect_qr()
     # Fresh create response sometimes already includes QR.
     qrcode = qr.get("qrcode") or ""
