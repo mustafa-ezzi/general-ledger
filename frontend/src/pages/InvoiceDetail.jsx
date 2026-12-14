@@ -2,7 +2,16 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { api, errorText } from "../api";
 import { Banner, BillSkeleton, Modal, PageHeader, StatusPill } from "../components/Ui";
-import { BRAND_NAME, BRAND_SHORT, BRAND_TAGLINE } from "../brand";
+import {
+  BRAND_ADDRESS,
+  BRAND_CELL,
+  BRAND_DISPLAY,
+  BRAND_EMAIL,
+  BRAND_LINE,
+  BRAND_PRODUCTS,
+  BRAND_SHORT,
+  BRAND_WHATSAPP,
+} from "../brand";
 import { formatDate, lineAmount, money, qty } from "../format";
 import { invoiceKinds } from "../invoiceKind";
 
@@ -166,17 +175,24 @@ export default function InvoiceDetail({ kind, variant = "invoice" }) {
       {invoice && (
         <article className={`bill ${invoice.status} ${challan ? "challan" : ""}`}>
           {invoice.status === "cancelled" && <div className="stamp">Cancelled</div>}
-          <header className="bill-head">
-            <div className="bill-identity">
-              <div className="bill-logo" aria-hidden="true">{BRAND_SHORT}</div>
-              <div>
-                <p className="bill-company">{BRAND_NAME}</p>
-                <p className="bill-tagline">{BRAND_TAGLINE}</p>
-              </div>
+          <header className="bill-letterhead">
+            <div className="bill-ms-mark" aria-hidden="true">
+              <span>{BRAND_SHORT}</span>
             </div>
-            <div className="bill-title">
-              <h2>{challan ? "Delivery Challan" : meta.key === "purchase" ? "Purchase Invoice" : "Invoice"}</h2>
-              <p className="bill-number">{invoice.number}</p>
+            <div className="bill-letterhead-copy">
+              <p className="bill-doc-type">
+                {challan ? "DELIVERY CHALLAN" : meta.key === "purchase" ? "PURCHASE INVOICE" : "BILL/CASH MEMO"}
+              </p>
+              <p className="bill-trade-name">{BRAND_DISPLAY}</p>
+              <p className="bill-trade-line">
+                <span className="bill-rule" aria-hidden="true" />
+                <span>{BRAND_LINE}</span>
+                <span className="bill-rule" aria-hidden="true" />
+              </p>
+              <p className="bill-products">{BRAND_PRODUCTS}</p>
+              <p className="bill-contact">{BRAND_ADDRESS}</p>
+            </div>
+            <div className="bill-letterhead-meta no-print">
               <StatusPill status={invoice.status} />
             </div>
           </header>
@@ -297,6 +313,11 @@ export default function InvoiceDetail({ kind, variant = "invoice" }) {
               </div>
             </div>
           )}
+          <footer className="bill-footer">
+            <span><b>Cell:</b> {BRAND_CELL}</span>
+            <span><b>WhatsApp:</b> {BRAND_WHATSAPP}</span>
+            <span><b>Email:</b> {BRAND_EMAIL}</span>
+          </footer>
         </article>
       )}
       {askDelete && (

@@ -31,8 +31,8 @@ export default function Login() {
         <div className="brand">
           <span className="brand-mark">{BRAND_SHORT}</span>
           <span className="brand-copy">
-            <strong>Mufaddal</strong>
-            <em>General Order Suppliers</em>
+            <strong>Muffaddal</strong>
+              <em>General Order Suppliers</em>
           </span>
         </div>
         <h1>Sign in</h1>

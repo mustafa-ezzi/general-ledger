@@ -1,3 +1,10 @@
-export const BRAND_NAME = "Mufaddal General Order Suppliers";
-export const BRAND_SHORT = "MG";
+export const BRAND_NAME = "Muffaddal General Order Suppliers";
+export const BRAND_DISPLAY = "MUFFADDAL";
+export const BRAND_LINE = "GENERAL ORDER SUPPLIERS";
+export const BRAND_SHORT = "MS";
 export const BRAND_TAGLINE = "Inventory & Invoicing";
+export const BRAND_PRODUCTS = "Construction Material: Iron Bar, Angle Sheets, Pipes Fixture, General Hardware Items";
+export const BRAND_ADDRESS = "Boultan Market, Karachi.";
+export const BRAND_CELL = "03349275509";
+export const BRAND_WHATSAPP = "03009275509";
+export const BRAND_EMAIL = "abbujuzer@gmail.com";

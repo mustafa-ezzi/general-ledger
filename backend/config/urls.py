@@ -27,8 +27,8 @@ from whatsapp.views import (
     WhatsAppWebhookView,
 )
 
-admin.site.site_header = "Mufaddal General Order Suppliers"
-admin.site.site_title = "Mufaddal General Order Suppliers"
+admin.site.site_header = "Muffaddal General Order Suppliers"
+admin.site.site_title = "Muffaddal General Order Suppliers"
 
 router = DefaultRouter()
 router.register("products", ProductViewSet, basename="product")

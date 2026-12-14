@@ -164,7 +164,7 @@ export default function Shell() {
           <div className="brand">
             <span className="brand-mark">{BRAND_SHORT}</span>
             <span className="brand-copy">
-              <strong>Mufaddal</strong>
+              <strong>Muffaddal</strong>
               <em>General Order Suppliers</em>
             </span>
           </div>

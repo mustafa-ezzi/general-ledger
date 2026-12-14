@@ -1,4 +1,4 @@
-"""Mufaddal General Order Suppliers settings.
+"""Muffaddal General Order Suppliers settings.
 
 PostgreSQL is used when DATABASE_URL is set.
 Without that variable, local development uses a SQLite file so the app still runs.

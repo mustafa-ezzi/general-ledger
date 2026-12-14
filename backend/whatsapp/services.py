@@ -139,7 +139,7 @@ def send_invoice(*, kind, invoice_id):
     pdf_bytes = build_invoice_pdf(kind=kind, invoice=invoice, lines=lines)
     label = "Purchase Invoice" if kind == "purchase" else "Invoice"
     caption = (
-        f"Mufaddal General Order Suppliers — {label} {invoice.number} for {invoice.party.name}. "
+        f"Muffaddal General Order Suppliers — {label} {invoice.number} for {invoice.party.name}. "
         f"Total {invoice.total}. PDF attached."
     )
     file_name = f"{invoice.number}.pdf"
