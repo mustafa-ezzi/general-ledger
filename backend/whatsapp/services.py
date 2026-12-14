@@ -32,6 +32,18 @@ def stored_state():
     return (row.state if row else "") or ""
 
 
+def format_display_phone(digits):
+    """Show a readable local-looking number when possible (Pakistan 92 → 0…)."""
+    digits = "".join(ch for ch in str(digits or "") if ch.isdigit())
+    if not digits:
+        return ""
+    if digits.startswith("92") and len(digits) >= 12:
+        return "0" + digits[2:]
+    if digits.startswith("0"):
+        return digits
+    return f"+{digits}"
+
+
 def get_status():
     configured = evolution_configured()
     if not configured:
@@ -40,12 +52,17 @@ def get_status():
             "connected": False,
             "state": "unconfigured",
             "instance": instance_name(),
+            "phone": "",
+            "phone_display": "",
         }
+    phone = ""
     try:
         client = EvolutionClient()
         client.ensure_instance()
         state = client.connection_state()
         remember_state(state)
+        if state == "open":
+            phone = client.connected_phone() or ""
     except EvolutionError as exc:
         state = stored_state() or "error"
         return {
@@ -53,6 +70,8 @@ def get_status():
             "connected": state == "open",
             "state": state,
             "instance": instance_name(),
+            "phone": "",
+            "phone_display": "",
             "detail": exc.detail,
         }
     return {
@@ -60,6 +79,8 @@ def get_status():
         "connected": state == "open",
         "state": state or "close",
         "instance": instance_name(),
+        "phone": phone if state == "open" else "",
+        "phone_display": format_display_phone(phone) if state == "open" else "",
     }
 
 
@@ -71,7 +92,14 @@ def get_qr():
     state = client.connection_state()
     remember_state(state)
     if state == "open":
-        return {"connected": True, "state": state, "qrcode": ""}
+        phone = client.connected_phone() or ""
+        return {
+            "connected": True,
+            "state": state,
+            "qrcode": "",
+            "phone": phone,
+            "phone_display": format_display_phone(phone),
+        }
     # Wake a stuck closed session before asking for a fresh QR.
     if state in ("close", "closed", ""):
         client.restart()

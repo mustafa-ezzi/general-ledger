@@ -29,6 +29,8 @@ export default function WhatsApp() {
         configured: true,
         connected: Boolean(data.connected),
         state: data.state,
+        phone: data.phone || "",
+        phone_display: data.phone_display || "",
       }));
       connectedRef.current = Boolean(data.connected);
       if (data.connected) setFlash("WhatsApp connected.");
@@ -94,7 +96,14 @@ export default function WhatsApp() {
     setFlash("");
     try {
       const data = await api("/whatsapp/disconnect/", { method: "POST" });
-      setStatus((current) => ({ ...(current || {}), ...data, configured: true, connected: false }));
+      setStatus((current) => ({
+        ...(current || {}),
+        ...data,
+        configured: true,
+        connected: false,
+        phone: "",
+        phone_display: "",
+      }));
       connectedRef.current = false;
       setFlash("Disconnected. Scan a new QR to reconnect.");
       await refreshQr();
@@ -141,6 +150,12 @@ export default function WhatsApp() {
                   {connected ? "Connected" : (status?.state || "Waiting")}
                 </strong>
               </p>
+              {connected && (
+                <p>
+                  Connected number:{" "}
+                  <strong>{status?.phone_display || status?.phone || "Linked (number unavailable)"}</strong>
+                </p>
+              )}
               <p className="hint">
                 Keep this page open. On your phone open WhatsApp → Linked devices → Link a device,
                 then scan the QR once. Do not keep requesting a new QR while scanning.

@@ -122,6 +122,39 @@ class EvolutionClient:
             )
         return str(state or "").lower()
 
+    @staticmethod
+    def _jid_to_phone(value):
+        if not isinstance(value, str) or not value.strip():
+            return ""
+        user = value.split("@", 1)[0]
+        user = user.split(":", 1)[0]
+        digits = "".join(ch for ch in user if ch.isdigit())
+        if len(digits) < 9 or digits.endswith("000000"):
+            return ""
+        return digits
+
+    def connected_phone(self):
+        """Return digits-only owner number from fetchInstances, or empty string."""
+        name = self.instance.lower()
+        for row in self.fetch_instances():
+            if not isinstance(row, dict):
+                continue
+            nested = row.get("instance") if isinstance(row.get("instance"), dict) else {}
+            candidate = (
+                row.get("instanceName")
+                or row.get("name")
+                or (nested or {}).get("instanceName")
+                or (nested or {}).get("name")
+                or ""
+            )
+            if str(candidate).lower() != name:
+                continue
+            for key in ("ownerJid", "owner", "wuid", "wid", "number"):
+                phone = self._jid_to_phone(row.get(key) or (nested or {}).get(key) or "")
+                if phone:
+                    return phone
+        return ""
+
     def connect_qr(self):
         data = self._request("GET", f"/instance/connect/{self.instance}")
         qrcode = ""

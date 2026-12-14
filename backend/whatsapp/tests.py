@@ -4,8 +4,9 @@ from unittest.mock import patch
 from django.contrib.auth.models import User
 from rest_framework.test import APITestCase
 
+from whatsapp.client import EvolutionClient
 from whatsapp.phone import normalize_whatsapp_number
-from whatsapp.services import WhatsAppError, send_invoice
+from whatsapp.services import WhatsAppError, format_display_phone, send_invoice
 
 
 class PhoneNormalizeTests(APITestCase):
@@ -17,6 +18,15 @@ class PhoneNormalizeTests(APITestCase):
     def test_empty_and_short(self):
         self.assertEqual(normalize_whatsapp_number(""), "")
         self.assertEqual(normalize_whatsapp_number("123"), "")
+
+    def test_display_phone(self):
+        self.assertEqual(format_display_phone("923009275509"), "03009275509")
+        self.assertEqual(format_display_phone("03009275509"), "03009275509")
+        self.assertEqual(format_display_phone(""), "")
+
+    def test_jid_to_phone(self):
+        self.assertEqual(EvolutionClient._jid_to_phone("923009275509@s.whatsapp.net"), "923009275509")
+        self.assertEqual(EvolutionClient._jid_to_phone(""), "")
 
 
 class WhatsAppApiTests(APITestCase):
@@ -75,6 +85,28 @@ class WhatsAppApiTests(APITestCase):
         self.assertEqual(response.status_code, 200, response.content)
         self.assertFalse(response.data["configured"])
         self.assertFalse(response.data["connected"])
+        self.assertEqual(response.data.get("phone"), "")
+
+    @patch("whatsapp.services.EvolutionClient")
+    def test_status_includes_connected_phone(self, client_cls):
+        mock = client_cls.return_value
+        mock.ensure_instance.return_value = None
+        mock.connection_state.return_value = "open"
+        mock.connected_phone.return_value = "923009275509"
+        with patch.dict(
+            "os.environ",
+            {
+                "EVOLUTION_API_URL": "https://evolution.example",
+                "EVOLUTION_API_KEY": "test-key",
+                "EVOLUTION_INSTANCE": "mufaddal",
+            },
+            clear=False,
+        ):
+            response = self.client.get("/api/whatsapp/status/")
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertTrue(response.data["connected"])
+        self.assertEqual(response.data["phone"], "923009275509")
+        self.assertEqual(response.data["phone_display"], "03009275509")
 
     def test_send_rejects_missing_phone(self):
         party = self.party(phone="")
