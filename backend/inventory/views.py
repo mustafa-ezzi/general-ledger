@@ -146,6 +146,8 @@ def period_figures(start, end):
     return {
         "sales": money(sales_total),
         "purchases": money(purchase_total),
+        "revenue": money(pretax),
+        "cogs": money(cost),
         "profit": money(pretax - cost),
     }
 

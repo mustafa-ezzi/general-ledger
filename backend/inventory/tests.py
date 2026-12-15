@@ -644,6 +644,8 @@ class LedgerApiTests(APITestCase):
         self.assertEqual(dashboard.status_code, 200, dashboard.content)
         for key in ("today", "week", "month", "all"):
             self.assertEqual(Decimal(dashboard.data["periods"][key]["sales"]), Decimal("640.00"))
+            self.assertEqual(Decimal(dashboard.data["periods"][key]["cogs"]), Decimal("560.00"))
+            self.assertEqual(Decimal(dashboard.data["periods"][key]["revenue"]), Decimal("640.00"))
             self.assertEqual(Decimal(dashboard.data["periods"][key]["profit"]), Decimal("80.00"))
         cancelled = self.client.post(f"/api/sales/{created.data['id']}/cancel/")
         self.assertEqual(cancelled.status_code, 200, cancelled.content)

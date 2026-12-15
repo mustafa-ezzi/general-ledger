@@ -250,8 +250,10 @@ aside .btn.ghost:hover { background: rgba(255, 255, 255, 0.08); }
 .banner ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
 
 .period-seg { margin-bottom: 0.5rem; }
-.stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; }
+.stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; }
 .stat strong.down { color: var(--bad); }
+.stat.profit-stat { outline: 1px solid color-mix(in srgb, var(--good) 35%, transparent); }
+.profit-hint { margin: 0.35rem 0 0.85rem; }
 .stat, .card, .table-card, .bill, .modal {
   background: var(--paper);
   border: 1px solid var(--line);

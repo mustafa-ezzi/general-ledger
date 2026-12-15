@@ -54,7 +54,7 @@ export function OverviewSkeleton() {
   return (
     <div className="skeleton-stack" aria-busy="true" aria-label="Loading overview">
       <div className="stats">
-        {Array.from({ length: 5 }, (_, index) => (
+        {Array.from({ length: 6 }, (_, index) => (
           <article className="stat" key={index}>
             <Bone width="58%" />
             <Bone width="42%" height="1.2rem" />

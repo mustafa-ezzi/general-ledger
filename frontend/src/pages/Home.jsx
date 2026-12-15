@@ -64,16 +64,20 @@ export default function Home() {
               <strong>{money(data.stock_value)}</strong>
             </article>
             <article className="stat">
-              <span>Sales</span>
+              <span>Sales (invoice total)</span>
               <strong>{money(data.periods[period].sales)}</strong>
             </article>
             <article className="stat">
-              <span>Purchases</span>
+              <span>Purchases (invoice total)</span>
               <strong>{money(data.periods[period].purchases)}</strong>
             </article>
             <article className="stat">
+              <span>Cost of goods sold</span>
+              <strong>{money(data.periods[period].cogs ?? 0)}</strong>
+            </article>
+            <article className="stat profit-stat">
               <span>Profit</span>
-              <strong className={Number(data.periods[period].profit) < 0 ? "down" : ""}>
+              <strong className={Number(data.periods[period].profit) < 0 ? "down" : "good-text"}>
                 {money(data.periods[period].profit)}
               </strong>
             </article>
@@ -82,6 +86,10 @@ export default function Home() {
               <strong>{data.low_stock}</strong>
             </article>
           </section>
+          <p className="hint profit-hint">
+            Profit = sales revenue after discount (before tax) − average cost of the products you sold.
+            Purchases on this page are what you bought in the period; they are not subtracted as-is for profit.
+          </p>
           <section className="charts">
             <article className="card chart-card">
               <div className="chart-head">

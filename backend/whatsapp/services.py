@@ -118,7 +118,14 @@ def get_qr():
             qrcode = f"data:image/png;base64,{qrcode}"
     state = client.connection_state()
     remember_state(state)
-    return {"connected": state == "open", "state": state or "connecting", "qrcode": qrcode}
+    phone = (client.connected_phone() or "") if state == "open" else ""
+    return {
+        "connected": state == "open",
+        "state": state or "connecting",
+        "qrcode": qrcode,
+        "phone": phone,
+        "phone_display": format_display_phone(phone),
+    }
 
 
 def disconnect():
